@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Quiz App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #f0f4f8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background-color: #ffffff; 
+            padding: 35px;
+            border-radius: 20px;
+            width: 420px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        #progress {
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        #question {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background-color: #1976d2;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background-color: #0d47a1;
+        }
+
+        .correct {
+            background-color: #4caf50 !important;
+        }
+
+        .wrong {
+            background-color: #f44336 !important;
+        }
+
+        #feedback {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        #score {
+            margin-top: 18px;
+            font-weight: bold;
+            color: #222;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>My Quiz App</h2>
+    <div id="progress"></div>
+    <div id="question"></div>
+    <div class="options">
+        <button class="option-btn" id="btn0" onclick="checkAnswer(0)"></button>
+        <button class="option-btn" id="btn1" onclick="checkAnswer(1)"></button>
+        <button class="option-btn" id="btn2" onclick="checkAnswer(2)"></button>
+        <button class="option-btn" id="btn3" onclick="checkAnswer(3)"></button>
+    </div>
+    <div id="feedback"></div>
+    <div id="score"></div>
+</div>
+
+<script>
+    let questions = [
+        {q:"Which language runs in the browser?", options:["Python","C++","JavaScript","Java"], ans:2},
+        {q:"What does CSS stand for?", options:["Cascading Style Sheets","Colorful Style Sheets","Creative Style Sheets","Computer Style Sheets"], ans:0},
+        {q:"Which HTML tag is for the largest heading?", options:["<h6>","<h1>","<head>","<h3>"], ans:1},
+        {q:"Which company developed JavaScript?", options:["Microsoft","Netscape","Google","Apple"], ans:1},
+        {q:"Inside which HTML element do we put JavaScript?", options:["<js>","<scripting>","<script>","<javascript>"], ans:2}
+    ];
+
+    let current = 0;
+    let points = 0;
+
+    function showQuestion() {
+        document.getElementById('progress').textContent = `Question ${current+1} of ${questions.length}`;
+        document.getElementById('question').textContent = questions[current].q;
+        for(let i=0; i<4; i++){
+            let btn = document.getElementById('btn'+i);
+            btn.textContent = questions[current].options[i];
+            btn.disabled = false;
+            btn.classList.remove('correct','wrong');
+        }
+        document.getElementById('feedback').textContent = '';
+    }
+
+    function checkAnswer(choice){
+        let feedback = document.getElementById('feedback');
+        let correctIndex = questions[current].ans;
+
+        // Highlight buttons
+        for(let i=0; i<4; i++){
+            let btn = document.getElementById('btn'+i);
+            btn.disabled = true;
+            if(i === correctIndex) btn.classList.add('correct');
+            if(i === choice && choice !== correctIndex) btn.classList.add('wrong');
+        }
+
+        // Show feedback
+        if(choice === correctIndex){
+            points++;
+            feedback.textContent = "✅ Correct!";
+        } else {
+            feedback.textContent = "❌ Wrong! Correct answer: " + questions[current].options[correctIndex];
+        }
+
+        current++;
+
+        setTimeout(function(){
+            if(current < questions.length){
+                showQuestion();
+            } else {
+                document.getElementById('question').textContent = "🎉 Quiz Completed!";
+                document.querySelector('.options').style.display = 'none';
+                feedback.style.display = 'none';
+                document.getElementById('progress').textContent = '';
+                document.getElementById('score').textContent = `Your Score: ${points} / ${questions.length}`;
+            }
+        }, 1000);
+    }
+
+    showQuestion();
+</script>
+
+</body>
+</html>
